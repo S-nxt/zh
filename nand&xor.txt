@@ -1,0 +1,71 @@
+% -------------------- NAND Operation --------------------
+predicates
+    nand_logic
+    nand_op(string, string, string)
+
+clauses
+    nand_logic :-
+        write("Enter first value (true/false): "), nl,
+        readln(X),
+        write("Enter second value (true/false): "), nl,
+        readln(Y),
+        nand_op(X, Y, Result),
+        write("NAND result = "), write(Result), nl.
+
+    nand_op("true", "true", "false").
+    nand_op("true", "false", "true").
+    nand_op("false", "true", "true").
+    nand_op("false", "false", "true").
+
+goal
+    nand_logic.
+
+% -------------------- XOR Operation --------------------
+predicates
+    xor_logic
+    xor_op(string, string, string)
+
+clauses
+    xor_logic :-
+        write("Enter first value (true/false): "), nl,
+        readln(X),
+        write("Enter second value (true/false): "), nl,
+        readln(Y),
+        xor_op(X, Y, Result),
+        write("XOR result = "), write(Result), nl.
+
+    xor_op("true", "true", "false").
+    xor_op("true", "false", "true").
+    xor_op("false", "true", "true").
+    xor_op("false", "false", "false").
+
+goal
+    xor_logic.
+===================================
+# -------------------- NAND Operation --------------------
+def nand_operation():
+    x = input("Enter first value (true/false): ").lower()
+    y = input("Enter second value (true/false): ").lower()
+
+    if x == "true" and y == "true":
+        result = "false"
+    else:
+        result = "true"
+    
+    print("NAND result =", result)
+
+# -------------------- XOR Operation --------------------
+def xor_operation():
+    x = input("Enter first value (true/false): ").lower()
+    y = input("Enter second value (true/false): ").lower()
+
+    if (x == "true" and y == "false") or (x == "false" and y == "true"):
+        result = "true"
+    else:
+        result = "false"
+    
+    print("XOR result =", result)
+
+# -------------------- Run --------------------
+nand_operation()
+xor_operation()

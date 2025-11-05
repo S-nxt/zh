@@ -1,0 +1,103 @@
+% ------------------ Tree Structure ------------------
+predicates
+    is_parent(symbol, symbol)
+    sibling(symbol, symbol)
+    leaf_node(symbol)
+    is_at_same_level(symbol, symbol)
+    locate(symbol)
+    nondeterm path(symbol)
+
+clauses
+    % Parent-child relationships
+    is_parent(a,b).
+    is_parent(a,c).
+    is_parent(a,d).
+    is_parent(b,e).
+    is_parent(b,f).
+    is_parent(c,g).
+    is_parent(c,h).
+    is_parent(c,i).
+    is_parent(d,j).
+    is_parent(e,k).
+    is_parent(f,l).
+    is_parent(f,m).
+    is_parent(h,n).
+    is_parent(i,o).
+    is_parent(i,p).
+    is_parent(j,q).
+    is_parent(j,r).
+    is_parent(j,s).
+    is_parent(m,t).
+    is_parent(n,u).
+    is_parent(n,v).
+
+    % ------------------ Sibling ------------------
+    sibling(X,Y) :-
+        is_parent(Z,X),
+        is_parent(Z,Y),
+        X \= Y.
+
+    % ------------------ Leaf Node ------------------
+    leaf_node(Node) :-
+        not(is_parent(Node,_)).
+
+    % ------------------ Same Level ------------------
+    is_at_same_level(X,X).
+    is_at_same_level(X,Y) :-
+        is_parent(W,X),
+        is_parent(Z,Y),
+        is_at_same_level(W,Z).
+
+    % ------------------ Path from root ------------------
+    path(a).  % root node
+    path(Node) :-
+        is_parent(Parent,Node),
+        path(Parent),
+        write(Parent), write(" -> ").
+
+    % ------------------ Locate node ------------------
+    locate(Node) :-
+        write("Path to "), write(Node), write(": "),
+        path(Node),
+        write(Node), nl.
+
+goal
+    % Sample Queries (uncomment one at a time)
+    % sibling(b,c).
+    % leaf_node(k).
+    % is_at_same_level(m,v).
+    % locate(p).
+    % path(p).
+====================================
+# ------------------ Graph / Semantic Net ------------------
+# Nodes represent concepts (integers or strings)
+nodes = [1, 2, 3, 4, 5]
+
+# Edges represent relationships between nodes
+edges = [
+    (1, 2),
+    (1, 3),
+    (1, 4),
+    (2, 3),
+    (2, 5),
+    (3, 4),
+    (3, 5),
+    (4, 5)
+]
+
+# ------------------ Check if two nodes are connected ------------------
+def connected(x, y):
+    return (x, y) in edges or (y, x) in edges
+
+# ------------------ Example usage ------------------
+node1 = 2
+node2 = 4
+if connected(node1, node2):
+    print(f"Node {node1} is connected to Node {node2}")
+else:
+    print(f"Node {node1} is NOT connected to Node {node2}")
+
+# ------------------ Optional: Print all connections ------------------
+print("\nAll Connections:")
+for a, b in edges:
+    print(f"{a} <-> {b}")

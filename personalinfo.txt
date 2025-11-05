@@ -1,0 +1,49 @@
+domains
+    name = string
+    address = string
+    age = integer
+
+predicates
+    read_info(name, age, address)
+    display_info(name, age, address)
+    start
+
+clauses
+    read_info(Name, Age, Address) :-
+        write("Enter your name: "), readln(Name),
+        write("Enter your age: "), readint(Age),
+        write("Enter your address: "), readln(Address).
+
+    display_info(Name, Age, Address) :-
+        nl,
+        write("---- User Personal Information ----"), nl,
+        write("Name: "), write(Name), nl,
+        write("Age: "), write(Age), nl,
+        write("Address: "), write(Address), nl.
+
+    start :-
+        read_info(Name, Age, Address),
+        display_info(Name, Age, Address).
+
+goal
+    start.
+=======================================
+def read_info():
+    name = input("Enter your name: ")
+    age = int(input("Enter your age: "))
+    address = input("Enter your address: ")
+    return name, age, address
+
+def display_info(name, age, address):
+    print("\n---- User Personal Information ----")
+    print("Name:", name)
+    print("Age:", age)
+    print("Address:", address)
+
+def start():
+    name, age, address = read_info()
+    display_info(name, age, address)
+
+# Run the program
+if __name__ == "__main__":
+    start()

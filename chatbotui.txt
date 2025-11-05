@@ -1,0 +1,63 @@
+Domains
+chatLoop=symbol.
+Input=string.
+Predicates
+nondeterm respond(Input)
+nondeterm run
+nondeterm chatLoop
+Clauses
+run() :-
+write("Welcome! Type your message (type 'bye' to exit)."), nl,
+chatLoop.
+chatLoop() :-
+write("> "),
+readln(Input),
+Input = "bye",
+respond(Input),
+write("Chat ended."), nl.
+chatLoop() :-
+write("> "),
+readln(Input),
+respond(Input),
+chatLoop().
+respond("hello") :-
+write("Hi! How can I assist you today?"), nl.
+respond("how are you") :-
+write("I'm just a bunch of code, but I'm running smoothly!"), nl.
+respond("bye") :-
+write("Goodbye! Have a great day."), nl.
+respond(_) :-
+write("Sorry, I didn't understand that."), nl.
+Goal
+run.
+%respond("hello").
+%respond("bye").
+%respond("Your Name").
+%respond("hello"), respond("how are you"), respond("bye").
+====================================
+def respond(user_input):
+    user_input = user_input.lower()
+    
+    if user_input == "hello":
+        print("Hi! How can I assist you today?")
+    elif user_input == "how are you":
+        print("I'm just a bunch of code, but I'm running smoothly!")
+    elif user_input == "bye":
+        print("Goodbye! Have a great day.")
+    else:
+        print("Sorry, I didn't understand that.")
+
+def chat_loop():
+    while True:
+        user_input = input("> ")
+        respond(user_input)
+        if user_input.lower() == "bye":
+            print("Chat ended.")
+            break
+
+def run():
+    print("Welcome! Type your message (type 'bye' to exit).")
+    chat_loop()
+
+if __name__ == "__main__":
+    run()

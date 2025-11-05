@@ -1,0 +1,25 @@
+% ------------------ Predicates ------------------
+predicates
+    edge(integer, integer)
+    nondeterm connected(integer, integer)
+
+clauses
+    % ------------------ Graph Edges ------------------
+    edge(1, 2).
+    edge(1, 3).
+    edge(1, 4).
+    edge(2, 3).
+    edge(2, 5).
+    edge(3, 4).
+    edge(3, 5).
+    edge(4, 5).
+
+    % ------------------ Connected Nodes ------------------
+    connected(X, Y) :-
+        edge(X, Y)
+        ;
+        edge(Y, X).
+
+goal
+    % Query example: are nodes 2 and 4 connected?
+    connected(2, 4).

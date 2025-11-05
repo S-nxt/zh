@@ -1,0 +1,76 @@
+domains
+    node = symbol
+    nodeList = node*  % List of nodes representing the path
+    queue = nodeList*  % Queue of paths for BFS
+
+predicates
+    nondeterm child(node, node)
+    nondeterm bfs(node, node, nodeList)
+    nondeterm bfs_queue(queue, nodeList)
+
+clauses
+    % ------------------ Tree Structure ------------------
+    child(a, b).
+    child(a, c).
+    child(a, d).
+    child(b, e).
+    child(b, f).
+    child(c, g).
+
+    % ------------------ BFS Main ------------------
+    bfs(Start, Goal, Path) :-
+        bfs_queue([[Start]], Path).  % Initialize queue with path containing Start
+
+    % ------------------ BFS Helper (queue-based) ------------------
+    bfs_queue([[Goal | RestPath] | _], Path) :-
+        reverse([Goal | RestPath], Path).  % Found goal, return path
+
+    bfs_queue([CurrentPath | RestQueue], Path) :-
+        CurrentPath = [CurrentNode | _],
+        findall([Child | CurrentPath],
+                (child(CurrentNode, Child)),
+                NewPaths),
+        append(RestQueue, NewPaths, UpdatedQueue),
+        bfs_queue(UpdatedQueue, Path).
+
+goal
+    bfs(a, e, Path),
+    write("BFS Path: "), write(Path), nl.
+=========================================
+from collections import deque
+
+# ------------------ Tree Definition ------------------
+tree = {
+    'a': ['b', 'c', 'd'],
+    'b': ['e', 'f'],
+    'c': ['g'],
+    'd': [],
+    'e': [],
+    'f': [],
+    'g': []
+}
+
+# ------------------ BFS Function ------------------
+def bfs(start, goal):
+    queue = deque([[start]])  # Queue stores paths
+
+    while queue:
+        path = queue.popleft()
+        node = path[-1]
+
+        if node == goal:
+            return path
+
+        for child in tree.get(node, []):
+            if child not in path:  # Avoid cycles
+                new_path = list(path)
+                new_path.append(child)
+                queue.append(new_path)
+
+    return None  # No path found
+
+# ------------------ Example Usage ------------------
+start_node = 'a'
+goal_node = 'e'
+path = bfs(start_node, goal_node)
+print("BFS Path:", path)

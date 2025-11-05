@@ -1,0 +1,54 @@
+# ------------------- Naïve Bayes (Categorical) -------------------
+data = [
+    ['Sunny', 'Hot', 'No'], ['Sunny', 'Hot', 'No'],
+    ['Overcast', 'Hot', 'Yes'], ['Rainy', 'Mild', 'Yes'],
+    ['Rainy', 'Cool', 'Yes'], ['Rainy', 'Cool', 'No'],
+    ['Overcast', 'Cool', 'Yes'], ['Sunny', 'Mild', 'No'],
+    ['Sunny', 'Cool', 'Yes'], ['Rainy', 'Mild', 'Yes'],
+    ['Sunny', 'Mild', 'Yes'], ['Overcast', 'Mild', 'Yes'],
+    ['Overcast', 'Hot', 'Yes'], ['Rainy', 'Mild', 'No']
+]
+
+X = [row[:-1] for row in data]  # features
+y = [row[-1]  for row in data]  # labels
+
+# ------------------- Train -------------------
+def train_naive_bayes(X, y):
+    classes = set(y)
+    n = len(y)
+    
+    # Prior: P(class)
+    prior = {c: y.count(c) / n for c in classes}
+    
+    # Conditional: P(feature|class) → store counts
+    cond_prob = {}
+    class_rows = {c: [X[i] for i in range(n) if y[i] == c] for c in classes}
+    
+    for c in classes:
+        rows = class_rows[c]
+        cond_prob[c] = {}
+        for j in range(len(X[0])):  # for each feature
+            values = [row[j] for row in rows]
+            total = len(values)
+            cond_prob[c][j] = {val: values.count(val) / total for val in set(values)}
+    
+    return prior, cond_prob, classes
+
+# ------------------- Predict -------------------
+def predict_naive_bayes(prior, cond_prob, sample):
+    posteriors = {}
+    for c in prior:
+        prob = prior[c]
+        for j, val in enumerate(sample):
+            prob *= cond_prob[c][j].get(val, 0)  # Laplace = 0 if unseen
+        posteriors[c] = prob
+    return max(posteriors, key=posteriors.get), posteriors
+
+# ------------------- Run -------------------
+prior, cond_prob, classes = train_naive_bayes(X, y)
+test = ['Rainy', 'Mild']
+pred, post = predict_naive_bayes(prior, cond_prob, test)
+
+print("Test:", test)
+print("Posterior:", {k: round(v, 4) for k, v in post.items()})
+print("Predicted:", pred)

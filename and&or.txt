@@ -1,0 +1,41 @@
+predicates
+    and_logic
+    and_op(string, string, string)
+
+clauses
+    and_logic :-
+        write("Enter first value (true/false): "), nl,
+        readln(X),
+        write("Enter second value (true/false): "), nl,
+        readln(Y),
+        and_op(X, Y, Result),
+        write("AND result = "), write(Result), nl.
+
+    and_op("true", "true", "true").
+    and_op("true", "false", "false").
+    and_op("false", "true", "false").
+    and_op("false", "false", "false").
+
+goal
+    and_logic.
+--------------------------
+predicates
+    or_logic
+    or_op(string, string, string)
+
+clauses
+    or_logic :-
+        write("Enter first value (true/false): "), nl,
+        readln(X),
+        write("Enter second value (true/false): "), nl,
+        readln(Y),
+        or_op(X, Y, Result),
+        write("OR result = "), write(Result), nl.
+
+    or_op("true", "true", "true").
+    or_op("true", "false", "true").
+    or_op("false", "true", "true").
+    or_op("false", "false", "false").
+
+goal
+    or_logic.

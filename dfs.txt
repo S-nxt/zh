@@ -1,0 +1,66 @@
+domains
+    node = symbol
+    nodeList = node*  % A list of nodes representing the path
+
+predicates
+    nondeterm child(node, node)
+    nondeterm dfs(node, node, nodeList)       % Main DFS
+    nondeterm dfs_child(node, node, nodeList) % Helper for recursion
+
+clauses
+    % ------------------ Tree Structure ------------------
+    child(a, b).
+    child(a, c).
+    child(a, d).
+    child(b, e).
+    child(b, f).
+    child(c, g).
+
+    % ------------------ DFS Main Call ------------------
+    dfs(A, G, [A | Z]) :-
+        dfs_child(A, G, Z).
+
+    % ------------------ DFS Helper ------------------
+    dfs_child(A, G, [G]) :-
+        child(A, G).
+
+    dfs_child(A, G, [X | L]) :-
+        child(A, X),
+        dfs_child(X, G, L).
+
+goal
+    dfs(a, e, Path),
+    write("DFS Path: "), write(Path), nl.
+================================================
+# ------------------ Tree Definition ------------------
+tree = {
+    'a': ['b', 'c', 'd'],
+    'b': ['e', 'f'],
+    'c': ['g'],
+    'd': [],
+    'e': [],
+    'f': [],
+    'g': []
+}
+
+# ------------------ DFS Function ------------------
+def dfs(start, goal, path=None):
+    if path is None:
+        path = []
+    path.append(start)
+
+    if start == goal:
+        return path
+
+    for child in tree.get(start, []):
+        if child not in path:  # Avoid cycles
+            result = dfs(child, goal, path.copy())  # copy path for independent branches
+            if result:
+                return result
+    return None
+
+# ------------------ Example Usage ------------------
+start_node = 'a'
+goal_node = 'e'
+path = dfs(start_node, goal_node)
+print("DFS Path:", path)

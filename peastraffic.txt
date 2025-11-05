@@ -1,0 +1,76 @@
+domains
+    light = symbol
+    obstacle = symbol
+    speed = integer
+
+predicates
+    traffic_light(light)
+    is_obstacle(obstacle)
+    current_speed(speed)
+    nondeterm drive_decision
+
+clauses
+    % ------------------ Environment Settings ------------------
+    traffic_light(green).
+    traffic_light(red).
+    is_obstacle(none).
+    is_obstacle(car).
+    current_speed(40).
+    current_speed(70).
+
+    % ------------------ Decision-Making Rules ------------------
+    drive_decision :-
+        traffic_light(green),
+        is_obstacle(none),
+        current_speed(S), S < 60,
+        write("Drive Forward - Road is Clear and Light is Green."), nl.
+
+    drive_decision :-
+        traffic_light(red),
+        write("Stop - Red Light."), nl.
+
+    drive_decision :-
+        is_obstacle(car),
+        write("Slow Down - Obstacle Ahead."), nl.
+
+    drive_decision :-
+        current_speed(S), S >= 60,
+        write("Reduce Speed - Too Fast."), nl.
+
+goal
+    % Display environment
+    traffic_light(L),
+    write("Traffic light is: "), write(L), nl,
+    is_obstacle(O),
+    write("Obstacle: "), write(O), nl,
+    current_speed(S),
+    write("Speed: "), write(S), nl,
+    
+    % Make driving decision
+    drive_decision.
+==============================================
+# ------------------ Environment ------------------
+traffic_light = "green"  # Options: "green", "red"
+obstacle = "none"         # Options: "none", "car"
+current_speed = 40        # Speed in km/h
+
+# ------------------ Decision-Making ------------------
+def drive_decision(light, obstacle, speed):
+    if light == "green" and obstacle == "none" and speed < 60:
+        print("Drive Forward - Road is Clear and Light is Green.")
+    elif light == "red":
+        print("Stop - Red Light.")
+    elif obstacle == "car":
+        print("Slow Down - Obstacle Ahead.")
+    elif speed >= 60:
+        print("Reduce Speed - Too Fast.")
+    else:
+        print("Proceed with Caution.")
+
+# ------------------ Display Environment ------------------
+print(f"Traffic light is: {traffic_light}")
+print(f"Obstacle: {obstacle}")
+print(f"Speed: {current_speed} km/h")
+
+# ------------------ Make Driving Decision ------------------
+drive_decision(traffic_light, obstacle, current_speed)

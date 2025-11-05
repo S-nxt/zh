@@ -1,0 +1,131 @@
+% Predicates
+adjacent(integer,integer)
+color(integer,symbol,symbol)
+conflict(symbol)
+
+% Facts: Adjacency (undirected graph)
+adjacent(1,2). adjacent(1,3). adjacent(1,4). adjacent(1,5).
+adjacent(2,1). adjacent(2,3). adjacent(2,4).
+adjacent(3,1). adjacent(3,2). adjacent(3,4).
+adjacent(4,1). adjacent(4,2). adjacent(4,3). adjacent(4,5).
+adjacent(5,1). adjacent(5,4).
+
+% Facts: Two colorings: 'a' and 'b'
+color(1,red,a).    color(1,red,b).
+color(2,blue,a).   color(2,blue,b).
+color(3,green,a).  color(3,green,b).
+color(4,yellow,a). color(4,blue,b).
+color(5,blue,a).   color(5,green,b).
+
+% Rule: A coloring has conflict if two adjacent nodes have same color
+conflict(Coloring):-
+    adjacent(X,Y),
+    color(X,Color,Coloring),
+    color(Y,Color,Coloring).
+
+% Goal
+?- conflict(b).
+==============================
+# =============================================
+#  Graph Coloring Conflict Detector (Python)
+#  Equivalent to your Prolog code
+# =============================================
+
+# ---------- Graph: Adjacency List (undirected) ----------
+graph = {
+    1: [2, 3, 4, 5],
+    2: [1, 3, 4],
+    3: [1, 2, 4],
+    4: [1, 2, 3, 5],
+    5: [1, 4]
+}
+
+# ---------- Colorings: 'a' and 'b' ----------
+coloring_a = {
+    1: 'red',
+    2: 'blue',
+    3: 'green',
+    4: 'yellow',
+    5: 'blue'
+}
+
+coloring_b = {
+    1: 'red',
+    2: 'blue',
+    3: 'green',
+    4: 'blue',
+    5: 'green'
+}
+
+colorings = {
+    'a': coloring_a,
+    'b': coloring_b
+}
+
+# ---------- Function: Check Conflict ----------
+def has_conflict(coloring_name):
+    """
+    Returns True if any two adjacent nodes have the same color
+    in the given coloring ('a' or 'b').
+    """
+    coloring = colorings[coloring_name]
+    
+    for node in graph:
+        color = coloring[node]
+        for neighbor in graph[node]:
+            # Avoid double-checking: only check if neighbor > node
+            if neighbor > node and coloring[neighbor] == color:
+                print(f"Conflict: Node {node} and {neighbor} both have color '{color}'")
+                return True
+    return False
+
+# ---------- Optional: Find All Conflicting Pairs ----------
+def find_conflict_pairs(coloring_name):
+    """
+    Returns list of (node1, node2) pairs that have conflict.
+    """
+    coloring = colorings[coloring_name]
+    conflicts = []
+    
+    for node in graph:
+        color = coloring[node]
+        for neighbor in graph[node]:
+            if neighbor > node and coloring[neighbor] == color:
+                conflicts.append((node, neighbor))
+    return conflicts
+
+# =============================================
+#  Test / Run
+# =============================================
+
+if __name__ == "__main__":
+    print("=== Graph Coloring Conflict Checker ===\n")
+    
+    # Test coloring 'b'
+    print("Checking coloring 'b':")
+    if has_conflict('b'):
+        print("-> CONFLICT FOUND in 'b'\n")
+    else:
+        print("-> No conflict in 'b'\n")
+    
+    # Show conflicting pairs
+    pairs = find_conflict_pairs('b')
+    if pairs:
+        print("Conflicting pairs in 'b':", pairs)
+    else:
+        print("No conflicts in 'b'")
+
+    print("\n" + "-"*40 + "\n")
+    
+    # Test coloring 'a'
+    print("Checking coloring 'a':")
+    if has_conflict('a'):
+        print("-> CONFLICT FOUND in 'a'")
+    else:
+        print("-> No conflict in 'a'")
+
+    pairs_a = find_conflict_pairs('a')
+    if pairs_a:
+        print("Conflicting pairs in 'a':", pairs_a)
+    else:
+        print("No conflicts in 'a'")

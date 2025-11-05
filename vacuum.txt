@@ -1,0 +1,67 @@
+predicates
+    location(symbol, symbol)
+    current_action(symbol)
+
+clauses
+    current_action(suck).
+    current_action(move_right).
+    current_action(move_left).
+
+    location(a, dirty) :-
+        current_action(suck),
+        write("Location A is dirty. "), 
+        write("Action: Sucking..."), nl.
+
+    location(a, clean) :-
+        current_action(move_right),
+        write("Location A is clean. "), 
+        write("Action: Move Right."), nl.
+
+    location(b, dirty) :-
+        current_action(suck),
+        write("Location B is dirty. "), 
+        write("Action: Sucking..."), nl.
+
+    location(b, clean) :-
+        current_action(move_left),
+        write("Location B is clean. "), 
+        write("Action: Move Left."), nl.
+
+goal
+    location(a, dirty).
+    location(a, clean).
+    location(b, dirty).
+    location(b, clean).
+==========================================
+# Define possible actions
+def current_action(action):
+    actions = ["suck", "move_right", "move_left"]
+    return action in actions
+
+# Define behavior based on location and status
+def location(room, status):
+    if room == 'a' and status == 'dirty':
+        if current_action("suck"):
+            print("Location A is dirty. Action: Sucking...")
+    elif room == 'a' and status == 'clean':
+        if current_action("move_right"):
+            print("Location A is clean. Action: Move Right.")
+    elif room == 'b' and status == 'dirty':
+        if current_action("suck"):
+            print("Location B is dirty. Action: Sucking...")
+    elif room == 'b' and status == 'clean':
+        if current_action("move_left"):
+            print("Location B is clean. Action: Move Left.")
+    else:
+        print("Unknown state or location.")
+
+# Main goal (similar to Prolog's goal section)
+def main():
+    location('a', 'dirty')
+    location('a', 'clean')
+    location('b', 'dirty')
+    location('b', 'clean')
+
+# Run program
+if __name__ == "__main__":
+    main()

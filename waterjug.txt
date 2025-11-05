@@ -1,0 +1,211 @@
+database
+    visited_state(integer, integer)
+
+predicates
+    nondeterm state(integer, integer)
+
+clauses
+    % ------------------ Initial State ------------------
+    state(0,0) :-
+        write("Initially state(0,0)"), nl,
+        search(0,0).
+
+    % ------------------ Search Procedure ------------------
+    search(X,Y) :-
+        % Avoid revisiting the same state
+        not(visited_state(X,Y)),
+        assert(visited_state(X,Y)),
+
+        % Goal check
+        (X =:= 2 -> 
+            write("Goal reached: (2,"), write(Y), write(")"), nl, !
+        ;
+            % Fill 4-gallon jug
+            (X < 4 -> 
+                NewX = 4,
+                write("Fill 4-Gallon Jug: ("), write(X), write(","), write(Y), write(") --> ("), write(NewX), write(","), write(Y), write(")\n"),
+                search(NewX,Y)
+            ; true),
+            
+            % Fill 3-gallon jug
+            (Y < 3 ->
+                NewY = 3,
+                write("Fill 3-Gallon Jug: ("), write(X), write(","), write(Y), write(") --> ("), write(X), write(","), write(NewY), write(")\n"),
+                search(X,NewY)
+            ; true),
+
+            % Empty 4-gallon jug
+            (X > 0 ->
+                NewX = 0,
+                write("Empty 4-Gallon Jug: ("), write(X), write(","), write(Y), write(") --> ("), write(NewX), write(","), write(Y), write(")\n"),
+                search(NewX,Y)
+            ; true),
+
+            % Empty 3-gallon jug
+            (Y > 0 ->
+                NewY = 0,
+                write("Empty 3-Gallon Jug: ("), write(X), write(","), write(Y), write(") --> ("), write(X), write(","), write(NewY), write(")\n"),
+                search(X,NewY)
+            ; true),
+
+            % Pour 3-gallon into 4-gallon
+            (Y > 0, X + Y >= 4 ->
+                NEW_Y is Y - (4 - X),
+                NewX = 4,
+                write("Pour 3-gallon into 4-gallon: ("), write(X), write(","), write(Y), write(") --> ("), write(NewX), write(","), write(NEW_Y), write(")\n"),
+                search(NewX, NEW_Y)
+            ; true),
+
+            % Pour 4-gallon into 3-gallon
+            (X > 0, X + Y >= 3 ->
+                NEW_X is X - (3 - Y),
+                NewY = 3,
+                write("Pour 4-gallon into 3-gallon: ("), write(X), write(","), write(Y), write(") --> ("), write(NEW_X), write(","), write(NewY), write(")\n"),
+                search(NEW_X, NewY)
+            ; true),
+
+            % Pour remaining water from 3-gallon to 4-gallon
+            (Y > 0, X + Y <= 4 ->
+                NEW_X is X + Y,
+                NewY = 0,
+                write("Pour all 3-gallon into 4-gallon: ("), write(X), write(","), write(Y), write(") --> ("), write(NEW_X), write(","), write(NewY), write(")\n"),
+                search(NEW_X, NewY)
+            ; true),
+
+            % Pour remaining water from 4-gallon to 3-gallon
+            (X > 0, X + Y <= 3 ->
+                NewX = 0,
+                NEW_Y is X + Y,
+                write("Pour all 4-gallon into 3-gallon: ("), write(X), write(","), write(Y), write(") --> ("), write(NewX), write(","), write(NEW_Y), write(")\n"),
+                search(NewX, NEW_Y)
+            ; true)
+        ).
+====================
+from collections import deque
+
+def water_jug_problem():
+    max_x, max_y = 4, 3
+    start = (0, 0)
+    goal = 2
+
+    visited = set()
+    queue = deque()
+    queue.append([start])  # queue of paths
+
+    while queue:
+        path = queue.popleft()
+        x, y = path[-1]
+
+        if x == goal:
+            print("Goal reached!")
+            for state in path:
+                print(state)
+            return
+
+        if (x, y) in visited:
+            continue
+        visited.add((x, y))
+
+        # Possible moves
+        moves = []
+
+        # Fill 4-gallon jug
+        if x < max_x:
+            moves.append((max_x, y))
+        # Fill 3-gallon jug
+        if y < max_y:
+            moves.append((x, max_y))
+        # Empty 4-gallon jug
+        if x > 0:
+            moves.append((0, y))
+        # Empty 3-gallon jug
+        if y > 0:
+            moves.append((x, 0))
+        # Pour 3-gallon into 4-gallon
+        pour = min(y, max_x - x)
+        if pour > 0:
+            moves.append((x + pour, y - pour))
+        # Pour 4-gallon into 3-gallon
+        pour = min(x, max_y - y)
+        if pour > 0:
+            moves.append((x - pour, y + pour))
+
+        # Enqueue new paths
+        for move in moves:
+            if move not in visited:
+                queue.append(path + [move])
+
+water_jug_problem()
+=============
+Prolog program to solve the 4-3 Gallon Water Jug Problem
+in Artificial Intelligence.
+database
+visited_state(integer,integer)
+predicates
+nondeterm state(integer,integer)
+clauses
+state(2,0).
+state(X,Y):- X < 4,
+not(visited_state(4,Y)),
+assert(visited_state(X,Y)),
+write("Fill the 4-Gallon Jug: (",X,",",Y,") --> (", 4,",",Y,")\n"),
+state(4,Y).
+state(X,Y):- Y < 3,
+not(visited_state(X,3)),
+assert(visited_state(X,Y)),
+write("Fill the 3-Gallon Jug: (", X,",",Y,") --> (", X,",",3,")\n"),
+state(X,3).
+state(X,Y):- X > 0,
+not(visited_state(0,Y)),
+assert(visited_state(X,Y)),
+write("Empty the 4-Gallon jug on ground: (", X,",",Y,") --> (", 0,",",Y,")\n"),
+state(0,Y).
+state(X,Y):- Y > 0,
+not(visited_state(X,0)),
+assert(visited_state(X,0)),
+write("Empty the 3-Gallon jug on ground: (", X,",",Y,") --> (", X,",",0,")\n"),
+state(X,0).
+
+state(X,Y):- X + Y >= 4,
+Y > 0,
+NEW_Y = Y - (4 - X),
+not(visited_state(4,NEW_Y)),
+assert(visited_state(X,Y)),
+write("Pour water from 3-Gallon jug to 4-gallon until it is full: (", X,",",Y,") --> (",
+4,",",NEW_Y,")\n"),
+state(4,NEW_Y).
+state(X,Y):- X + Y >=3,
+X > 0,
+NEW_X = X - (3 - Y),
+not(visited_state(X,3)),
+assert(visited_state(X,Y)),
+write("Pour water from 4-Gallon jug to 3-gallon until it is full: (", X,",",Y,") --> (",
+NEW_X,",",3,")\n"),
+state(NEW_X,3).
+state(X,Y):- X + Y <=4,
+Y > 0,
+NEW_X = X + Y,
+not(visited_state(NEW_X,0)),
+assert(visited_state(X,Y)),
+write("Pour all the water from 3-Gallon jug to 4-gallon: (", X,",",Y,") --> (", NEW_X,",",0,")\n"),
+state(NEW_X,0).
+state(X,Y):- X+Y<=3,
+X > 0,
+NEW_Y = X + Y,
+not(visited_state(0,NEW_Y)),
+assert(visited_state(X,Y)),
+write("Pour all the water from 4-Gallon jug to 3-gallon: (", X,",",Y,") --> (", 0,",",NEW_Y,")\n"),
+
+state(0,NEW_Y).
+state(0,2):- not(visited_state(2,0)),
+assert(visited_state(0,2)),
+write("Pour 2 gallons from 3-Gallon jug to 4-gallon: (", 0,",",2,") --> (", 2,",",0,")\n"),
+state(2,0).
+state(2,Y):- not(visited_state(0,Y)),
+assert(visited_state(2,Y)),
+write("Empty 2 gallons from 4-Gallon jug on the ground: (", 2,",",Y,") --> (", 0,",",Y,")\n"),
+state(0,Y).
+goal
+write("Initially state(0,0)"),nl,
+state(0,0),
+save("F:\ output.txt").
